@@ -196,6 +196,67 @@ All AI-generated code was treated as a **draft that requires human validation**.
 
 ---
 
+## My Contributions — Jéssica Roberta de Souza Santos
+
+### Task C — Execution Layer: PID Brake Control & Alert System
+
+I was the sole owner and implementer of the Execution layer modules, 
+responsible for translating FSM decisions into physical braking commands 
+and driver alerts.
+
+**Files owned:** `aeb_pid.h`, `aeb_pid.c`, `aeb_alert.h`, `aeb_alert.c`  
+**Requirements covered:** FR-BRK-001 to FR-BRK-007 · FR-ALR-001 to FR-ALR-004  
+**Simulink reference:** chart_96 (PID_Logic) · chart_79 (Alert_Map) · 
+chart_88 (Override_Det)
+
+#### What I implemented:
+
+**1. `pid_brake_step()` — PI Brake Controller**  
+PI controller (Kp = 10.0, Ki = 0.05, Δt = 0.01s) with:
+- Anti-windup clamping on integral ([0, 50]%)
+- Jerk limiting ≤ 10 m/s³ (max_delta ≈ 0.167%/cycle)
+- Output clamped to [0, 100]%, converted to bar via ÷10
+- Integrator and output reset when decel_target ≤ 0 or FSM state < 3
+
+**2. `alert_map()` — FSM State to Alert Output Mapping**  
+Maps each of the 7 FSM states to alert type, buzzer command, and 
+audible pattern (Silent → Single beep → Double beep → Fast pulse → 
+Continuous beep), ensuring driver notification precedes autonomous 
+braking by ≥ 0.8s (UNECE R152 compliance).
+
+**3. `override_detect()` — Driver Override Detection**  
+Returns override active when brake_pedal ≠ 0 OR |steering_angle| > 5°, 
+ensuring the system yields to driver intervention at all times.
+
+#### V&V criteria I validated:
+- Steady-state deceleration error < 0.5 m/s² within 500ms (FR-BRK-002)
+- Measured jerk ≤ 10 m/s³ in all scenarios (FR-BRK-004)
+- Brake command always within [0, 100]% (FR-BRK-007)
+- Alert flags activated within 1 cycle of WARNING entry (FR-ALR-001)
+- No abrupt deceleration jumps > 2 m/s² between cycles (FR-BRK-001)
+
+---
+
+### Additional Contributions
+
+**Simulink / Model-Based Design**
+- Implemented and validated the 7-state Finite State Machine in 
+  MATLAB/Simulink
+- Contributed to AEB module research, functional understanding, 
+  and requirements elicitation
+- Supported documentation elaboration and traceability from 
+  requirements to model
+
+**Standards & Compliance Research**
+- Studied and applied ISO 26262, UNECE R152, Euro NCAP AEB CCR v4.3, 
+  and MISRA C:2012 to guide implementation decisions
+
+**CI/CD & V&V Pipeline**
+- Implemented automated tests and contributed to the 
+  CI/VV perception workflow
+  
+---
+
 ## Authors
 - Eryca Francyele de Moura e Silva
 - Jéssica Roberta de Souza Santos
